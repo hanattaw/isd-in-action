@@ -2,8 +2,9 @@ package tacos;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
 import java.time.Duration;
+import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.AfterAll;
@@ -14,7 +15,6 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.htmlunit.HtmlUnitDriver;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
@@ -25,13 +25,10 @@ public class DesignAndOrderTacosBrowserTest {
   @LocalServerPort
   private int port;
 
-  RestTestClient rest;
-
   @BeforeAll
   public static void setup() {
     browser = new HtmlUnitDriver();
-    browser.manage().timeouts()
-        .implicitlyWait(Duration.ofSeconds(10));
+    browser.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
   }
 
   @AfterAll
@@ -40,24 +37,25 @@ public class DesignAndOrderTacosBrowserTest {
   }
 
   @Test
-  public void testDesignATacoPage_HappyPath() throws Exception {
-    browser.get(homePageUrl());
-    clickDesignATaco();
+  public void testDesignATacoPage_HappyPath() {
+    openDesignAsNewUser();
     assertDesignPageElements();
+
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
     clickBuildAnotherTaco();
     buildAndSubmitATaco("Another Taco", "COTO", "CARN", "JACK", "LETC", "SRCR");
     assertThat(browser.findElements(By.cssSelector("tbody tr"))).hasSize(2);
+
     clickProceedToCheckout();
     fillInAndSubmitOrderForm();
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
   }
 
   @Test
-  public void testDesignATacoPage_EmptyOrderInfo() throws Exception {
-    browser.get(homePageUrl());
-    clickDesignATaco();
+  public void testDesignATacoPage_EmptyOrderInfo() {
+    openDesignAsNewUser();
     assertDesignPageElements();
+
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
     clickProceedToCheckout();
     submitEmptyOrderForm();
@@ -66,10 +64,10 @@ public class DesignAndOrderTacosBrowserTest {
   }
 
   @Test
-  public void testDesignATacoPage_InvalidOrderInfo() throws Exception {
-    browser.get(homePageUrl());
-    clickDesignATaco();
+  public void testDesignATacoPage_InvalidOrderInfo() {
+    openDesignAsNewUser();
     assertDesignPageElements();
+
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
     clickProceedToCheckout();
     submitInvalidOrderForm();
@@ -77,51 +75,75 @@ public class DesignAndOrderTacosBrowserTest {
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
   }
 
-  //
-  // Browser test action methods
-  //
+  private void openDesignAsNewUser() {
+    browser.manage().deleteAllCookies();
+    browser.get(homePageUrl());
+    clickDesignATaco();
+    assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl() + "login");
+
+    String username = "browser-" + UUID.randomUUID();
+    String password = "browser-test-password";
+
+    browser.get(homePageUrl() + "register");
+    WebElement registration = browser.findElement(By.id("registerForm"));
+    registration.findElement(By.name("username")).sendKeys(username);
+    registration.findElement(By.name("password")).sendKeys(password);
+    registration.findElement(By.name("confirm")).sendKeys(password);
+    registration.findElement(By.name("fullname")).sendKeys("Browser Test");
+    registration.findElement(By.name("street")).sendKeys("1 Main Street");
+    registration.findElement(By.name("city")).sendKeys("Test City");
+    registration.findElement(By.name("state")).sendKeys("TX");
+    registration.findElement(By.name("zip")).sendKeys("12345");
+    registration.findElement(By.name("phone")).sendKeys("0800000000");
+    registration.submit();
+
+    assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl() + "login");
+    WebElement login = browser.findElement(By.id("loginForm"));
+    login.findElement(By.name("username")).sendKeys(username);
+    login.findElement(By.name("password")).sendKeys(password);
+    login.submit();
+
+    assertThat(browser.getCurrentUrl()).doesNotStartWith(homePageUrl() + "login");
+    browser.get(designPageUrl());
+  }
+
   private void buildAndSubmitATaco(String name, String... ingredients) {
     assertDesignPageElements();
 
     for (String ingredient : ingredients) {
       browser.findElement(By.cssSelector("input[value='" + ingredient + "']")).click();
     }
+
     browser.findElement(By.cssSelector("input#name")).sendKeys(name);
-    browser.findElement(By.cssSelector("form")).submit();
+    browser.findElement(By.id("designForm")).submit();
   }
 
   private void assertDesignPageElements() {
     assertThat(browser.getCurrentUrl()).isEqualTo(designPageUrl());
-    List<WebElement> ingredientGroups = browser.findElements(By.className("ingredient-group"));
-    assertThat(ingredientGroups.size()).isEqualTo(6);
+    assertThat(browser.findElements(By.className("ingredient-group"))).hasSize(6);
 
     WebElement wrapGroup = browser.findElement(By.cssSelector("div.ingredient-group#wraps"));
-    List<WebElement> wraps = wrapGroup.findElements(By.tagName("div"));
-    assertThat(wraps.size()).isEqualTo(3);
+    assertThat(wrapGroup.findElements(By.tagName("div"))).hasSize(3);
     assertIngredient(wrapGroup, 0, "FLTO", "Flour Tortilla");
     assertIngredient(wrapGroup, 1, "COTO", "Corn Tortilla");
 
     WebElement proteinGroup = browser.findElement(By.cssSelector("div.ingredient-group#proteins"));
-    List<WebElement> proteins = proteinGroup.findElements(By.tagName("div"));
-    assertThat(proteins.size()).isEqualTo(2);
+    assertThat(proteinGroup.findElements(By.tagName("div"))).hasSize(2);
     assertIngredient(proteinGroup, 0, "GRBF", "Ground Beef");
     assertIngredient(proteinGroup, 1, "CARN", "Carnitas");
 
     WebElement cheeseGroup = browser.findElement(By.cssSelector("div.ingredient-group#cheeses"));
-    List<WebElement> cheeses = proteinGroup.findElements(By.tagName("div"));
-    assertThat(cheeses.size()).isEqualTo(2);
+    assertThat(cheeseGroup.findElements(By.tagName("div"))).hasSize(2);
     assertIngredient(cheeseGroup, 0, "CHED", "Cheddar");
     assertIngredient(cheeseGroup, 1, "JACK", "Monterrey Jack");
 
     WebElement veggieGroup = browser.findElement(By.cssSelector("div.ingredient-group#veggies"));
-    List<WebElement> veggies = proteinGroup.findElements(By.tagName("div"));
-    assertThat(veggies.size()).isEqualTo(2);
+    assertThat(veggieGroup.findElements(By.tagName("div"))).hasSize(2);
     assertIngredient(veggieGroup, 0, "TMTO", "Diced Tomatoes");
     assertIngredient(veggieGroup, 1, "LETC", "Lettuce");
 
     WebElement sauceGroup = browser.findElement(By.cssSelector("div.ingredient-group#sauces"));
-    List<WebElement> sauces = proteinGroup.findElements(By.tagName("div"));
-    assertThat(sauces.size()).isEqualTo(2);
+    assertThat(sauceGroup.findElements(By.tagName("div"))).hasSize(2);
     assertIngredient(sauceGroup, 0, "SLSA", "Salsa");
     assertIngredient(sauceGroup, 1, "SRCR", "Sour Cream");
   }
@@ -142,11 +164,9 @@ public class DesignAndOrderTacosBrowserTest {
   private void submitEmptyOrderForm() {
     assertThat(browser.getCurrentUrl()).isEqualTo(currentOrderDetailsPageUrl());
     browser.findElement(By.cssSelector("form")).submit();
-
     assertThat(browser.getCurrentUrl()).isEqualTo(orderDetailsPageUrl());
 
     List<String> validationErrors = getValidationErrorTexts();
-    assertThat(validationErrors.size()).isEqualTo(9);
     assertThat(validationErrors).containsExactlyInAnyOrder(
         "Please correct the problems below and resubmit.",
         "Delivery name is required",
@@ -156,16 +176,7 @@ public class DesignAndOrderTacosBrowserTest {
         "Zip code is required",
         "Not a valid credit card number",
         "Must be formatted MM/YY",
-        "Invalid CVV"
-        );
-  }
-
-  private List<String> getValidationErrorTexts() {
-    List<WebElement> validationErrorElements = browser.findElements(By.className("validationError"));
-    List<String> validationErrors = validationErrorElements.stream()
-        .map(el -> el.getText())
-        .collect(Collectors.toList());
-    return validationErrors;
+        "Invalid CVV");
   }
 
   private void submitInvalidOrderForm() {
@@ -179,55 +190,53 @@ public class DesignAndOrderTacosBrowserTest {
     fillField("input#ccExpiration", "14/91");
     fillField("input#ccCVV", "1234");
     browser.findElement(By.cssSelector("form")).submit();
-
     assertThat(browser.getCurrentUrl()).isEqualTo(orderDetailsPageUrl());
 
     List<String> validationErrors = getValidationErrorTexts();
-    assertThat(validationErrors.size()).isEqualTo(4);
     assertThat(validationErrors).containsExactlyInAnyOrder(
         "Please correct the problems below and resubmit.",
         "Not a valid credit card number",
         "Must be formatted MM/YY",
-        "Invalid CVV"
-        );
+        "Invalid CVV");
   }
 
-  private void fillField(String fieldName, String value) {
-    WebElement field = browser.findElement(By.cssSelector(fieldName));
+  private List<String> getValidationErrorTexts() {
+    return browser.findElements(By.className("validationError")).stream()
+        .map(WebElement::getText)
+        .collect(Collectors.toList());
+  }
+
+  private void fillField(String selector, String value) {
+    WebElement field = browser.findElement(By.cssSelector(selector));
     field.clear();
     field.sendKeys(value);
   }
 
   private void assertIngredient(WebElement ingredientGroup,
-                                int ingredientIdx, String id, String name) {
-    List<WebElement> proteins = ingredientGroup.findElements(By.tagName("div"));
-    WebElement ingredient = proteins.get(ingredientIdx);
-    assertThat(
-        ingredient.findElement(By.tagName("input")).getAttribute("value"))
+      int ingredientIndex, String id, String name) {
+    List<WebElement> ingredients = ingredientGroup.findElements(By.tagName("div"));
+    WebElement ingredient = ingredients.get(ingredientIndex);
+    assertThat(ingredient.findElement(By.tagName("input")).getAttribute("value"))
         .isEqualTo(id);
-    assertThat(
-        ingredient.findElement(By.tagName("span")).getText())
+    assertThat(ingredient.findElement(By.tagName("span")).getText())
         .isEqualTo(name);
   }
 
   private void clickDesignATaco() {
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
-    browser.findElement(By.cssSelector("a[id='design']")).click();
+    browser.findElement(By.id("design")).click();
   }
 
   private void clickBuildAnotherTaco() {
     assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
-    browser.findElement(By.cssSelector("a[id='another']")).click();
+    browser.findElement(By.id("another")).click();
   }
 
   private void clickProceedToCheckout() {
     assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
-    browser.findElement(By.cssSelector("a[id='checkout']")).click();
+    browser.findElement(By.id("checkout")).click();
   }
 
-  //
-  // URL helper methods
-  //
   private String designPageUrl() {
     return homePageUrl() + "design";
   }
@@ -247,5 +256,4 @@ public class DesignAndOrderTacosBrowserTest {
   private String currentOrderDetailsPageUrl() {
     return homePageUrl() + "orders/current";
   }
-
 }

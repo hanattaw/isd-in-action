@@ -11,6 +11,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
@@ -26,10 +27,12 @@ public class TacoOrder implements Serializable {
 
   private static final long serialVersionUID = 1L;
 
-  @Id
+    @Id
   @GeneratedValue(strategy = GenerationType.AUTO)
   private Long id;
 
+  @ManyToOne
+  private User user;
   private Date placedAt = new Date();
 
   @NotBlank(message="Delivery name is required")

@@ -5,6 +5,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import org.springframework.context.annotation.Import;
+
+import tacos.data.UserRepository;
+import tacos.security.SecurityConfig;
+import tacos.web.WebConfig;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +20,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import tacos.data.IngredientRepository;
 import tacos.data.OrderRepository;
 
-@WebMvcTest
+@WebMvcTest(WebConfig.class)
+@Import(SecurityConfig.class)
 public class HomeControllerTest {
 
   @Autowired
@@ -25,6 +31,7 @@ public class HomeControllerTest {
   private IngredientRepository ingredientRepository;
 
   @MockitoBean
+  private UserRepository userRepository;
   private OrderRepository orderRepository;
 
   @Test
