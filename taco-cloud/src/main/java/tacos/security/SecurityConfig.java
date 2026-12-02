@@ -37,11 +37,12 @@ public class SecurityConfig {
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     return http
-        .authorizeHttpRequests(requests -> requests
-            .requestMatchers("/design", "/orders").hasRole("USER")
+                .authorizeHttpRequests(requests -> requests
+            .requestMatchers("/design", "/cart/**", "/orders/**").hasRole("USER")
             .anyRequest().permitAll())
         .formLogin(login -> login
-            .loginPage("/login"))
+            .loginPage("/login")
+            .defaultSuccessUrl("/design", false))
         .logout(logout -> logout
             .logoutSuccessUrl("/"))
         .csrf(csrf -> csrf
