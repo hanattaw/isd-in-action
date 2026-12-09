@@ -11,6 +11,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
@@ -31,6 +32,9 @@ public class TacoOrder implements Serializable {
   private Long id;
 
   private Date placedAt = new Date();
+  
+  @ManyToOne
+  private User user;
 
   @NotBlank(message="Delivery name is required")
   private String deliveryName;
@@ -65,10 +69,16 @@ public class TacoOrder implements Serializable {
   }
 
   public BigDecimal getTotalPrice() {
-   BigDecimal total = BigDecimal.ZERO;
+    BigDecimal total = BigDecimal.ZERO;
     for (Taco taco : tacos) {
-     total = total.add(taco.getPrice());
+      total = total.add(taco.getPrice());
     }
     return total;
   }
+
+  public void removeTaco(int index) {
+  if (index >= 0 && index < this.tacos.size()) {
+    this.tacos.remove(index);
+  }
+}
 }
