@@ -17,7 +17,6 @@
     <name>Taco Cloud Parent</name>
     <description>Parent POM for Taco Cloud Multi-Module Project (Ch07)</description>
 
-
     <properties>
         <java.version>25</java.version>
         <lombok.version>1.18.42</lombok.version>
@@ -25,8 +24,8 @@
     </properties>
 
     <modules>
-        <!-- <module>tacocloud-domain</module> -->
-        <!-- <module>tacocloud-data</module> -->
+        <module>tacocloud-domain</module>
+        <module>tacocloud-data</module>
         <!-- <module>tacocloud-security</module> -->
         <!-- <module>tacocloud-web</module> -->
         <!-- <module>tacocloud-api</module> -->
@@ -36,44 +35,44 @@
 
     <dependencyManagement>
         <dependencies>
-        <dependency>
-            <groupId>tacos</groupId>
-            <artifactId>tacocloud-domain</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>tacos</groupId>
-            <artifactId>tacocloud-data</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>tacos</groupId>
-            <artifactId>tacocloud-security</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>tacos</groupId>
-            <artifactId>tacocloud-web</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>tacos</groupId>
-            <artifactId>tacocloud-api</artifactId>
-            <version>${project.version}</version>
-        </dependency>
+            <dependency>
+                <groupId>tacos</groupId>
+                <artifactId>tacocloud-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tacos</groupId>
+                <artifactId>tacocloud-data</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tacos</groupId>
+                <artifactId>tacocloud-security</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tacos</groupId>
+                <artifactId>tacocloud-web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>tacos</groupId>
+                <artifactId>tacocloud-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
     <dependencies>
         <dependency>
-        <groupId>org.projectlombok</groupId>
-        <artifactId>lombok</artifactId>
-        <optional>true</optional>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
         </dependency>
         <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-test</artifactId>
-        <scope>test</scope>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
